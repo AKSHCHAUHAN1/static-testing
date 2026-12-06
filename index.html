@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCAPE Static Test · Edge Delivery Verified</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="dot" aria-hidden="true"></span>
+          <span class="eyebrow">SCAPE · STATIC FRONTEND TEST</span>
+        </div>
+        <button id="theme-toggle" type="button" class="btn-outline" aria-label="Toggle color theme">
+          Switch to Dark Mode
+        </button>
+      </header>
+
+      <section class="hero card">
+        <p class="badge">S3 + CloudFront OAI · Zero AWS Secrets CI/CD</p>
+        <h1>Deployment Verified on SCAPE</h1>
+        <p class="subtitle">
+          This lightweight static site lives at <code>index.html</code> and requires zero build steps or runtime dependencies.
+          If you are viewing this over your <code>*.cloudfront.net</code> endpoint, your SCAPE provisioning, OIDC deploy role,
+          S3 sync, and CloudFront invalidation all worked cleanly.
+        </p>
+
+        <div class="actions">
+          <button id="probe-btn" type="button" class="btn-primary">Run Live Edge Probe</button>
+          <button id="counter-btn" type="button" class="btn-outline">
+            Test JS Interactivity (<span id="counter-value">0</span>)
+          </button>
+        </div>
+
+        <div id="probe-result" class="probe-box" role="status" aria-live="polite">
+          Click <strong>Run Live Edge Probe</strong> to inspect HTTP delivery headers and round-trip latency.
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h2>Origin Architecture</h2>
+          <ul>
+            <li>Private Amazon S3 bucket (<code>BlockPublicAccess</code> enabled)</li>
+            <li>Server-side <code>AES256</code> encryption by default</li>
+            <li>CloudFront Origin Access Identity (OAI) read policy</li>
+            <li>HTTPS redirect &amp; automatic cache invalidation on push</li>
+          </ul>
+        </article>
+
+        <article class="card">
+          <h2>CI/CD &amp; Decommission Check</h2>
+          <ul>
+            <li>Committed <code>.github/workflows/deploy.yml</code> via GitHub App</li>
+            <li>Authenticates using GitHub OIDC (no stored IAM keys)</li>
+            <li>Re-deploy triggered automatically on every push to <code>main</code></li>
+            <li>Clean teardown via <code>terraform destroy</code> when finished</li>
+          </ul>
+        </article>
+      </section>
+
+      <footer class="footer">
+        <span>Origin: <code id="origin-url">loading…</code></span>
+        <span>Loaded at: <code id="loaded-at">—</code></span>
+      </footer>
+    </main>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
