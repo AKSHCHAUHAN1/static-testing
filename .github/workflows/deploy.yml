@@ -1,0 +1,73 @@
+name: Deploy — static
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+env:
+  AWS_REGION: ap-south-1
+  S3_BUCKET: scape-frontend-93efed55-0de1-4977-bd0c-805ed557fccd
+  
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install dependencies and build
+        run: |
+          if [ -f package.json ]; then
+            WEB_DIR="."
+          elif [ -f client/package.json ]; then
+            WEB_DIR="client"
+          elif [ -f frontend/package.json ]; then
+            WEB_DIR="frontend"
+          elif [ -f web/package.json ]; then
+            WEB_DIR="web"
+          elif [ -f app/package.json ]; then
+            WEB_DIR="app"
+          else
+            WEB_DIR="."
+          fi
+          OUTPUT_DIR="."
+          if [ -f "$WEB_DIR/package.json" ]; then
+            cd "$WEB_DIR"
+            if [ -f package-lock.json ]; then
+              npm ci
+            else
+              npm install
+            fi
+            npm run build
+            if [ "$WEB_DIR" = "." ]; then
+              PUBLISH_DIR="$OUTPUT_DIR"
+            else
+              PUBLISH_DIR="$WEB_DIR/$OUTPUT_DIR"
+            fi
+          elif [ -d "$OUTPUT_DIR" ]; then
+            PUBLISH_DIR="$OUTPUT_DIR"
+          else
+            PUBLISH_DIR="."
+          fi
+          echo "PUBLISH_DIR=$PUBLISH_DIR" >> "$GITHUB_ENV"
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: arn:aws:iam::325620242746:role/scape/services/static-93efed55-github-deploy
+          aws-region: ap-south-1
+
+      - name: Deploy to S3
+        run: aws s3 sync "$PUBLISH_DIR/" "s3://$S3_BUCKET/" --delete --exclude ".git/*" --exclude ".github/*"
+
